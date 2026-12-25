@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -111,7 +111,7 @@ function Visual({ m }: { m: Message }) {
       />
       {m.kind === 'video' ? (
         <View style={styles.play}>
-          <SymbolView name="play.fill" size={18} tintColor="#fff" />
+          <Icon name="play.fill" size={18} tintColor="#fff" />
           {md.seconds ? <Text style={styles.playText}>{duration(md.seconds)}</Text> : null}
         </View>
       ) : null}
@@ -157,7 +157,7 @@ function Attachment({ m, color }: { m: Message; color: string }) {
   }
   return (
     <View style={styles.attachment}>
-      <SymbolView name={icon as any} size={20} tintColor={color} />
+      <Icon name={icon} size={20} tintColor={color} />
       <View style={{ flexShrink: 1 }}>
         <Text style={[type.callout, { color, fontWeight: '500' }]}>{title}</Text>
         {sub ? <Text style={[type.caption, { color, opacity: 0.6 }]}>{sub}</Text> : null}

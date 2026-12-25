@@ -1,16 +1,19 @@
 import * as SQLite from 'expo-sqlite';
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 
 import type { Chat, Contact, Hit, Message, Reaction } from './types';
 
 // The phone keeps its own copy of the chats, so every screen opens from disk
 // and never waits on the network.
-export const db = SQLite.openDatabaseSync('wa.db');
+// Opened by initDb() before any screen renders.
+export let db: SQLite.SQLiteDatabase;
 
 let hasFTS = false;
 
-export function initDb() {
-  db.execSync(`
+export async function initDb() {
+  db = await SQLite.openDatabaseAsync('wa.db');
+  await db.execAsync(`
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
     CREATE TABLE IF NOT EXISTS chats (
@@ -32,7 +35,7 @@ export function initDb() {
     );
   `);
   try {
-    db.execSync(`
+    await db.execAsync(`
       CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(text, content='messages', content_rowid='rowid', tokenize='trigram');
       CREATE TRIGGER IF NOT EXISTS messages_ai AFTER INSERT ON messages BEGIN
         INSERT INTO messages_fts(rowid, text) VALUES (new.rowid, new.text);
@@ -94,7 +97,7 @@ export async function applyBatch(b: {
   reactions?: Reaction[];
 }) {
   if (!b.chats?.length && !b.messages?.length && !b.contacts?.length && !b.reactions?.length) return;
-  await db.withExclusiveTransactionAsync(async (tx) => {
+  await inTransaction(async (tx) => {
     if (b.contacts?.length) {
       const st = await tx.prepareAsync(
         `INSERT INTO contacts(jid, name) VALUES (?, ?) ON CONFLICT(jid) DO UPDATE SET name = excluded.name`,
@@ -155,6 +158,12 @@ export async function applyBatch(b: {
     }
   });
   bump();
+}
+
+// Exclusive transactions keep other queries out on iOS; the web build lacks them.
+async function inTransaction(fn: (tx: SQLite.SQLiteDatabase) => Promise<void>) {
+  if (Platform.OS === 'web') return db.withTransactionAsync(() => fn(db));
+  return db.withExclusiveTransactionAsync((tx) => fn(tx));
 }
 
 export async function setUnread(chat: string, n: number) {

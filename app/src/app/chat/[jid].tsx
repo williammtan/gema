@@ -2,7 +2,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, type ScrollViewProps, StyleSheet, Text, View } from 'react-native';
-import { KeyboardChatScrollView } from 'react-native-keyboard-controller';
+import { KeyboardChatScrollView } from '@/lib/keyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bubble } from '@/components/bubble';

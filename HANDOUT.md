@@ -71,6 +71,17 @@ app/                     Expo SDK 58 (see app/AGENTS.md for Expo tooling rules)
    ```
    - The owner's iPhone: install Expo Go, run `npx expo start`, and scan the QR code. For the server, use Tailscale (`tailscale serve --bg 7777` on the server machine).
 
+### Demo mode (no WhatsApp account needed)
+
+Demo mode shows made-up chats, and sending gets simulated receipts and a reply. It's the fastest way to see and design the UI:
+```bash
+cd app && npx expo export --platform web --output-dir dist
+cd ../server && ./gema-server -demo -web ../app/dist -addr 127.0.0.1:7780 -data /tmp/gema-demo
+# open http://localhost:7780/#token=<contents of /tmp/gema-demo/token>
+```
+- The browser build needs a secure context, because expo-sqlite uses SharedArrayBuffer. That means `localhost` or HTTPS; a plain-HTTP LAN address fails. From another machine, use `ssh -L 7780:localhost:7780 <server>`.
+- In the Simulator or Expo Go, `-demo` without `-web` also works: point the app at the server.
+
 ## 4. Next tasks, in order (finishing Phase 1)
 
 1. **First run in the Simulator.** Run `smoke --ios`, fix runtime errors, and take screenshots of every screen in light and dark mode.
@@ -99,7 +110,7 @@ app/                     Expo SDK 58 (see app/AGENTS.md for Expo tooling rules)
 - **Not built yet:** long-press actions (reply, react, copy), photo viewer, voice-note playback, autofill, push notifications.
 - **Untested against reality:** the history-sync device props in `main.go` (`RequireFullSync`, a 10-year day limit, 4 GB size limit). The phone may share less.
 - **Hermes bytecode:** `hermesc` has no ARM Linux build, which is why exporting on Linux needs `--no-bytecode`. Not an issue on the Mac.
-- **No web preview:** expo-secure-store has no web support, and web SQLite lacks FTS5.
+- **Web build (demo only):** it uses stand-ins for the keychain (`secure-store.web.ts`, localStorage) and the keyboard (`keyboard.web.tsx`). Icons use Material Symbols on web (`components/icon.tsx`). Web SQLite has no FTS5, so search falls back to `LIKE`. The web build was screenshot-tested in headless Chromium at 393×852, light and dark, with no page errors.
 
 ## 6. Decisions so far
 

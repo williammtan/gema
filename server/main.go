@@ -37,6 +37,8 @@ type App struct {
 	dataDir         string
 	token           string
 	historyProgress atomic.Int64
+	demo            bool   // serve made-up chats instead of a WhatsApp account
+	web             string // directory of the app's web build, if served
 
 	linkMu sync.Mutex
 	qr     string // the QR code currently on offer while linking, if any
@@ -49,6 +51,8 @@ func main() {
 	pair := flag.String("pair", "", "link by pairing code instead of QR: your phone number with country code, digits only")
 	connectURL := flag.String("print-connect", "", "print the app's connection QR code for this server URL (e.g. http://100.64.0.1:7777) and exit")
 	offline := flag.Bool("offline", false, "serve the API without connecting to WhatsApp (for development)")
+	demo := flag.Bool("demo", false, "serve made-up chats without a WhatsApp account (implies -offline)")
+	web := flag.String("web", "", "also serve the app's web build from this directory")
 	flag.Parse()
 
 	if *connectURL != "" {
@@ -58,13 +62,13 @@ func main() {
 		}
 		return
 	}
-	if err := run(*addr, *dataDir, *pair, *offline); err != nil {
+	if err := run(*addr, *dataDir, *pair, *offline || *demo, *demo, *web); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 }
 
-func run(addr, dataDir, pair string, offline bool) error {
+func run(addr, dataDir, pair string, offline, demo bool, web string) error {
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return err
 	}
@@ -111,6 +115,8 @@ func run(addr, dataDir, pair string, offline bool) error {
 		log:     log,
 		dataDir: dataDir,
 		token:   token,
+		demo:    demo,
+		web:     web,
 	}
 	db.onChange = a.hub.Seq
 	a.cli.AddEventHandler(a.handleEvent)
@@ -124,7 +130,12 @@ func run(addr, dataDir, pair string, offline bool) error {
 		}
 	}()
 
-	if offline {
+	if demo {
+		if err := a.seedDemo(ctx); err != nil {
+			return fmt.Errorf("demo data: %w", err)
+		}
+		log.Infof("demo mode: made-up chats, no WhatsApp connection")
+	} else if offline {
 		log.Infof("offline mode: not connecting to WhatsApp")
 	} else if err := a.connect(ctx, pair); err != nil {
 		return err
@@ -198,6 +209,9 @@ func (a *App) status() Status {
 	a.linkMu.Lock()
 	qr := a.qr
 	a.linkMu.Unlock()
+	if a.demo {
+		return Status{LoggedIn: true, Connected: true, Me: demoMe, History: 100, Seq: a.db.Seq()}
+	}
 	s := Status{
 		LoggedIn:  a.cli.Store.ID != nil,
 		Connected: a.cli.IsConnected(),

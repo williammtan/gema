@@ -1,9 +1,9 @@
 import * as Haptics from 'expo-haptics';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { KeyboardStickyView } from '@/lib/keyboard';
 
 import { type, useTheme } from '@/lib/theme';
 
@@ -34,7 +34,7 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
           />
           {canSend ? (
             <Pressable onPress={send} hitSlop={8} style={[styles.send, { backgroundColor: t.accent }]}>
-              <SymbolView name="arrow.up" size={16} weight="bold" tintColor={t.onAccent} />
+              <Icon name="arrow.up" size={16} weight="bold" tintColor={t.onAccent} />
             </Pressable>
           ) : null}
         </View>

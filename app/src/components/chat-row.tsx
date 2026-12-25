@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -33,7 +33,7 @@ export const ChatRow = memo(function ChatRow({
           <Text style={[type.title, styles.name, { color: t.text }]} numberOfLines={1}>
             {chat.title}
           </Text>
-          {chat.pinned && <SymbolView name="pin.fill" size={11} tintColor={t.tertiary} style={styles.pin} />}
+          {chat.pinned && <Icon name="pin.fill" size={11} tintColor={t.tertiary} style={styles.pin} />}
           <Text style={[type.caption, { color: unread && !muted ? t.accent : t.secondary }]}>{listTime(chat.last_ts)}</Text>
         </View>
         <View style={styles.line}>
@@ -48,7 +48,7 @@ export const ChatRow = memo(function ChatRow({
               </Text>
             </View>
           ) : muted ? (
-            <SymbolView name="bell.slash.fill" size={12} tintColor={t.tertiary} />
+            <Icon name="bell.slash.fill" size={12} tintColor={t.tertiary} />
           ) : null}
         </View>
       </View>

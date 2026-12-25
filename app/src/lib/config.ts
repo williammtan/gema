@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './secure-store';
 import { useSyncExternalStore } from 'react';
 
 // Where the server is and the token to reach it, kept in the iOS keychain.

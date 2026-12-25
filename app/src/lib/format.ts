@@ -87,7 +87,9 @@ export function describe(m: Pick<Message, 'kind' | 'text' | 'deleted' | 'media'>
 
 export function initials(name: string) {
   const words = name.replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return '#';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  const lettered = words.filter((w) => /^\p{L}/u.test(w));
+  const use = lettered.length ? lettered : words;
+  if (!use.length) return '#';
+  if (use.length === 1) return use[0].slice(0, 2).toUpperCase();
+  return (use[0][0] + use[1][0]).toUpperCase();
 }

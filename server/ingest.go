@@ -95,6 +95,9 @@ func (a *App) norm(ctx context.Context, jid types.JID) types.JID {
 }
 
 func (a *App) me() types.JID {
+	if a.demo {
+		return types.NewJID("6280000000000", types.DefaultUserServer)
+	}
 	if a.cli.Store.ID == nil {
 		return types.EmptyJID
 	}

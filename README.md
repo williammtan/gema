@@ -18,4 +18,8 @@ cd server && go build -o gema-server . && ./gema-server        # prints a QR cod
 
 # app
 cd app && npm install && npx expo start                        # open in Expo Go
+
+# demo with made-up chats, in a browser
+cd app && npx expo export --platform web --output-dir dist
+cd ../server && ./gema-server -demo -web ../app/dist -addr 127.0.0.1:7780 -data /tmp/gema-demo
 ```

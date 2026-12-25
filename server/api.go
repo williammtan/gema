@@ -38,7 +38,13 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("GET /api/media/{jid}/{id}", a.media)
 	mux.HandleFunc("POST /api/link/pair", a.pairPhone)
 	mux.HandleFunc("GET /api/ws", a.ws)
-	return a.auth(mux)
+	if a.web == "" {
+		return a.auth(mux)
+	}
+	root := http.NewServeMux()
+	root.Handle("/api/", a.auth(mux))
+	root.Handle("/", webApp(a.web))
+	return root
 }
 
 func (a *App) auth(next http.Handler) http.Handler {
@@ -173,6 +179,11 @@ func (a *App) send(w http.ResponseWriter, r *http.Request) {
 		httpError(w, err)
 		return
 	}
+	if a.demo {
+		go a.demoReply(m.Chat, id, req.Text)
+		writeJSON(w, m)
+		return
+	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
@@ -199,7 +210,7 @@ func (a *App) markRead(w http.ResponseWriter, r *http.Request) {
 	}
 	var unread int
 	_ = a.db.r.QueryRowContext(ctx, `SELECT unread FROM chats WHERE jid = ?`, chatID).Scan(&unread)
-	if unread > 0 {
+	if unread > 0 && !a.demo {
 		ms, err := a.db.queryMessages(ctx, `SELECT `+msgCols+` FROM messages WHERE chat = ? AND from_me = 0 ORDER BY ts DESC LIMIT ?`, chatID, unread)
 		if err == nil {
 			bySender := map[string][]types.MessageID{}

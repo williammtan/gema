@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { KeyboardProvider } from '@/lib/keyboard';
 
 import { loadConfig } from '@/lib/config';
 import { initDb } from '@/lib/db';
@@ -16,8 +16,8 @@ export default function RootLayout() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    initDb();
-    loadConfig()
+    initDb()
+      .then(loadConfig)
       .then((c) => {
         if (c) void startSync();
       })

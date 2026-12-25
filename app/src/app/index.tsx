@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -49,6 +49,7 @@ export default function ChatsScreen() {
 
   let line = '';
   if (sync.error && !sync.online) line = 'Can’t reach the server';
+  else if (sync.error) line = `Couldn’t sync: ${sync.error.slice(0, 80)}`;
   else if (!sync.online) line = 'Connecting…';
   else if (st && !st.connected) line = 'WhatsApp is reconnecting…';
   else if (st && st.history_progress > 0 && st.history_progress < 100) line = `Bringing in your history · ${st.history_progress}%`;
@@ -64,7 +65,7 @@ export default function ChatsScreen() {
           },
           headerRight: () => (
             <Pressable onPress={() => router.push('/connect')} hitSlop={10}>
-              <SymbolView name="gearshape" size={20} tintColor={t.text} />
+              <Icon name="gearshape" size={20} tintColor={t.text} />
             </Pressable>
           ),
         }}

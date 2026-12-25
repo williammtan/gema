@@ -1,0 +1,85 @@
+import { router, Stack } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { ChatList } from '@/components/chat-list';
+import { useConfig } from '@/lib/config';
+import { useSync } from '@/lib/sync';
+import { type, useTheme } from '@/lib/theme';
+
+export default function ChatsScreen() {
+  const t = useTheme();
+  const config = useConfig();
+  const sync = useSync();
+  const [query, setQuery] = useState('');
+
+  if (!config) {
+    return (
+      <View style={[styles.center, { backgroundColor: t.bg }]}>
+        <Stack.Screen options={{ headerLargeTitleEnabled: false, title: '' }} />
+        <Text style={[type.largeTitle, { color: t.text }]}>Gema</Text>
+        <Text style={[type.callout, styles.lede, { color: t.secondary }]}>
+          Your WhatsApp, searchable and fast. Connect to your server to begin.
+        </Text>
+        <Pressable onPress={() => router.push('/connect')} style={[styles.button, { backgroundColor: t.text }]}>
+          <Text style={[type.title, { color: t.bg }]}>Connect</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const st = sync.status;
+  if (st && !st.logged_in) {
+    return (
+      <View style={[styles.center, { backgroundColor: t.bg }]}>
+        <Text style={[type.title, { color: t.text }]}>Link your WhatsApp</Text>
+        <Text style={[type.callout, styles.lede, { color: t.secondary }]}>
+          The server is running but not linked to a WhatsApp account yet.
+        </Text>
+        <Pressable onPress={() => router.push('/link')} style={[styles.button, { backgroundColor: t.text }]}>
+          <Text style={[type.title, { color: t.bg }]}>Link WhatsApp</Text>
+        </Pressable>
+        <Pressable onPress={() => router.push('/connect')} hitSlop={10}>
+          <Text style={[type.callout, { color: t.secondary }]}>Server settings</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  let line = '';
+  if (sync.error && !sync.online) line = 'Can’t reach the server';
+  else if (!sync.online) line = 'Connecting…';
+  else if (st && !st.connected) line = 'WhatsApp is reconnecting…';
+  else if (st && st.history_progress > 0 && st.history_progress < 100) line = `Bringing in your history · ${st.history_progress}%`;
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerSearchBarOptions: {
+            placeholder: 'Search',
+            onChangeText: (e) => setQuery(e.nativeEvent.text),
+            onCancelButtonPress: () => setQuery(''),
+          },
+          headerRight: () => (
+            <Pressable onPress={() => router.push('/connect')} hitSlop={10}>
+              <SymbolView name="gearshape" size={20} tintColor={t.text} />
+            </Pressable>
+          ),
+        }}
+      />
+      <ChatList
+        query={query}
+        header={line ? <Text style={[type.caption, styles.status, { color: t.secondary }]}>{line}</Text> : null}
+      />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
+  lede: { textAlign: 'center', maxWidth: 300 },
+  button: { marginTop: 16, borderRadius: 24, paddingHorizontal: 28, paddingVertical: 13 },
+  status: { paddingHorizontal: 20, paddingBottom: 6 },
+});

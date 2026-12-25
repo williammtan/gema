@@ -1,0 +1,20 @@
+# systemd user unit for the Gema server (Linux).
+# Install:  cp deploy/gema-server.service ~/.config/systemd/user/
+#           systemctl --user daemon-reload && systemctl --user enable --now gema-server
+#           loginctl enable-linger "$USER"   # keep it running after logout
+# On macOS use a launchd agent instead (see HANDOUT.md).
+[Unit]
+Description=Gema server (WhatsApp link, sync and search API)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/wa/server
+ExecStart=%h/wa/server/gema-server -addr 127.0.0.1:7777
+Restart=on-failure
+RestartSec=5
+EnvironmentFile=-%h/wa/server/.env
+
+# Reach it from the phone over Tailscale only:  tailscale serve --bg 7777
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,26 @@
+# dependencies and builds
+node_modules/
+app/.expo/
+app/dist/
+app/ios/
+app/android/
+app/expo-env.d.ts
+server/server
+server/gema-server
+server/wa-server
+*.hbc
+
+# secrets and personal data: never commit
+.env
+.env.*
+data/
+*.db
+*.db-wal
+*.db-shm
+token
+
+# editors and OS
+.DS_Store
+*.log
+.vscode/
+.idea/

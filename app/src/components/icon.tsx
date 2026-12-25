@@ -4,6 +4,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 const material: Record<string, string> = {
   'pin.fill': 'push_pin',
   'bell.slash.fill': 'notifications_off',
+  xmark: 'close',
   gearshape: 'settings',
   'arrow.up': 'arrow_upward',
   'play.fill': 'play_arrow',

@@ -25,6 +25,7 @@ export const ChatRow = memo(function ChatRow({
 
   return (
     <Pressable
+      testID="chat-row"
       onPress={() => onPress(chat.jid)}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: t.field }]}>
       <Avatar id={chat.jid} name={chat.title} />
@@ -42,7 +43,7 @@ export const ChatRow = memo(function ChatRow({
             {preview}
           </Text>
           {unread ? (
-            <View style={[styles.badge, { backgroundColor: muted ? t.tertiary : t.accent }]}>
+            <View style={[styles.badge, { backgroundColor: muted ? t.secondary : t.accent }]}>
               <Text style={[styles.badgeText, { color: muted ? t.bg : t.onAccent }]}>
                 {chat.unread > 99 ? '99+' : chat.unread}
               </Text>

@@ -1,5 +1,6 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, type ScrollViewProps, StyleSheet, Text, View } from 'react-native';
 import { KeyboardChatScrollView } from '@/lib/keyboard';
@@ -19,7 +20,7 @@ import {
   useDbVersion,
 } from '@/lib/db';
 import { clockTime, dayKey, daySeparator } from '@/lib/format';
-import { loadOlder, markRead, retrySend, sendText } from '@/lib/sync';
+import { loadBackTo, loadOlder, markRead, retrySend, sendText } from '@/lib/sync';
 import { type, useTheme } from '@/lib/theme';
 import type { Chat, Message } from '@/lib/types';
 
@@ -67,9 +68,10 @@ function receiptLabel(m: Message) {
 }
 
 export default function ChatScreen() {
-  const { jid, at } = useLocalSearchParams<{ jid: string; at?: string }>();
+  const { jid, at, ts } = useLocalSearchParams<{ jid: string; at?: string; ts?: string }>();
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const v = useDbVersion();
   const list = useRef<FlashListRef<Row>>(null);
 
@@ -110,12 +112,17 @@ export default function ChatScreen() {
   useEffect(() => {
     if (!at || jumped.current) return;
     void (async () => {
-      const target = await db.getFirstAsync<{ ts: number }>(`SELECT ts FROM messages WHERE chat = ? AND id = ?`, jid, at);
+      const find = () => db.getFirstAsync<{ ts: number }>(`SELECT ts FROM messages WHERE chat = ? AND id = ?`, jid, at);
+      let target = await find();
+      if (!target && ts) {
+        await loadBackTo(jid, Number(ts)).catch(() => {});
+        target = await find();
+      }
       if (!target) return;
       const newer = await db.getFirstAsync<{ n: number }>(`SELECT count(*) AS n FROM messages WHERE chat = ? AND ts >= ?`, jid, target.ts);
       setLimit((l) => Math.max(l, (newer?.n ?? 0) + 20));
     })();
-  }, [at, jid]);
+  }, [at, jid, ts]);
 
   const rows = useMemo(() => buildRows(msgs), [msgs]);
 
@@ -126,6 +133,11 @@ export default function ChatScreen() {
     jumped.current = true;
     setTimeout(() => void list.current?.scrollToIndex({ index, animated: false, viewPosition: 0.5 }), 50);
   }, [rows, at]);
+
+  // The header's height settles while the chat is opening, which moves the content; stay at the newest message.
+  useEffect(() => {
+    if (!at) requestAnimationFrame(() => void list.current?.scrollToEnd({ animated: false }));
+  }, [at, headerHeight]);
 
   const loading = useRef(false);
   const exhausted = useRef(false);
@@ -201,7 +213,8 @@ export default function ChatScreen() {
         onStartReachedThreshold={0.6}
         renderScrollComponent={ScrollComponent}
         keyboardDismissMode="interactive"
-        contentContainerStyle={styles.content}
+        // The header floats over the list, so the oldest message needs room to clear it.
+        contentContainerStyle={{ paddingTop: headerHeight + 8, paddingBottom: 8 }}
       />
       <Composer onSend={(text) => void sendText(jid, text)} />
     </View>
@@ -210,7 +223,6 @@ export default function ChatScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingTop: 8, paddingBottom: 8 },
   sep: { textAlign: 'center', marginTop: 18, marginBottom: 6, fontWeight: '500' },
   receipt: { textAlign: 'right', paddingHorizontal: 18, marginTop: 3 },
 });

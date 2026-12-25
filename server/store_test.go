@@ -66,3 +66,45 @@ func TestStoreSyncAndSearch(t *testing.T) {
 		t.Fatalf("paging: %+v", c)
 	}
 }
+
+// WhatsApp timestamps are whole seconds, so a page boundary can fall between
+// messages that share one. Paging back from the oldest known message must still reach them all.
+func TestPagingSharedTimestamps(t *testing.T) {
+	ctx := context.Background()
+	s, err := OpenStore(filepath.Join(t.TempDir(), "app.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const chat = "1@s.whatsapp.net"
+	if err := s.Tx(ctx, func(tx *Tx) error {
+		if err := tx.EnsureChat(chat, false); err != nil {
+			return err
+		}
+		for i, ts := range []int64{1000, 2000, 2000, 3000, 4000} {
+			m := &Message{Chat: chat, ID: string(rune('A' + i)), Sender: chat, TS: ts, Kind: "text", Text: "x"}
+			if _, err := tx.PutMessage(m, nil); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	var before int64
+	for range 5 {
+		ms, err := s.Messages(ctx, chat, before, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range ms {
+			seen[m.ID] = true
+			if before == 0 || m.TS < before {
+				before = m.TS
+			}
+		}
+	}
+	if len(seen) != 5 {
+		t.Fatalf("paging reached %d of 5 messages", len(seen))
+	}
+}

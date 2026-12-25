@@ -8,6 +8,9 @@ import { useConfig } from '@/lib/config';
 import { useSync } from '@/lib/sync';
 import { type, useTheme } from '@/lib/theme';
 
+// Screen options persist between renders, so the setup screens clear the list's header.
+const bareHeader = { title: '', headerSearchBarOptions: undefined, headerRight: undefined };
+
 export default function ChatsScreen() {
   const t = useTheme();
   const config = useConfig();
@@ -17,12 +20,12 @@ export default function ChatsScreen() {
   if (!config) {
     return (
       <View style={[styles.center, { backgroundColor: t.bg }]}>
-        <Stack.Screen options={{ headerLargeTitleEnabled: false, title: '' }} />
+        <Stack.Screen options={bareHeader} />
         <Text style={[type.largeTitle, { color: t.text }]}>Gema</Text>
         <Text style={[type.callout, styles.lede, { color: t.secondary }]}>
           Your WhatsApp, searchable and fast. Connect to your server to begin.
         </Text>
-        <Pressable onPress={() => router.push('/connect')} style={[styles.button, { backgroundColor: t.text }]}>
+        <Pressable testID="connect" onPress={() => router.push('/connect')} style={[styles.button, { backgroundColor: t.text }]}>
           <Text style={[type.title, { color: t.bg }]}>Connect</Text>
         </Pressable>
       </View>
@@ -33,11 +36,12 @@ export default function ChatsScreen() {
   if (st && !st.logged_in) {
     return (
       <View style={[styles.center, { backgroundColor: t.bg }]}>
+        <Stack.Screen options={bareHeader} />
         <Text style={[type.title, { color: t.text }]}>Link your WhatsApp</Text>
         <Text style={[type.callout, styles.lede, { color: t.secondary }]}>
           The server is running but not linked to a WhatsApp account yet.
         </Text>
-        <Pressable onPress={() => router.push('/link')} style={[styles.button, { backgroundColor: t.text }]}>
+        <Pressable testID="link" onPress={() => router.push('/link')} style={[styles.button, { backgroundColor: t.text }]}>
           <Text style={[type.title, { color: t.bg }]}>Link WhatsApp</Text>
         </Pressable>
         <Pressable onPress={() => router.push('/connect')} hitSlop={10}>
@@ -58,13 +62,16 @@ export default function ChatsScreen() {
     <>
       <Stack.Screen
         options={{
+          // Set again here: the welcome screen turns these off, and options persist.
+          title: 'Chats',
+          headerLargeTitleEnabled: true,
           headerSearchBarOptions: {
             placeholder: 'Search',
             onChangeText: (e) => setQuery(e.nativeEvent.text),
             onCancelButtonPress: () => setQuery(''),
           },
           headerRight: () => (
-            <Pressable onPress={() => router.push('/connect')} hitSlop={10}>
+            <Pressable testID="settings" accessibilityLabel="Settings" onPress={() => router.push('/connect')} hitSlop={10}>
               <Icon name="gearshape" size={20} tintColor={t.text} />
             </Pressable>
           ),

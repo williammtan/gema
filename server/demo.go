@@ -68,7 +68,7 @@ func (a *App) seedDemo(ctx context.Context) error {
 		}},
 		{jid: people["budi"][0], msgs: []demoMsg{
 			{from: "budi", ago: 9 * d, text: "Bro sorry banget, bisa pinjem dulu buat bayar kos? Nanti aku transfer 500rb tanggal 28 ya"},
-			{from: "me", ago: 9*d - h, text: "Santai, udah aku kirim"},
+			{from: "me", ago: 9*d - 40*time.Minute, text: "Santai, udah aku kirim"},
 			{from: "budi", ago: 9*d - 50*time.Minute, text: "Makasih banyak 🙏"},
 			{from: "budi", ago: 1*d + 4*h, text: "Btw jadi nonton bola Minggu?"},
 			{from: "me", ago: 1*d + 3*h, text: "Jadi, di tempat Dimas"},
@@ -98,7 +98,7 @@ func (a *App) seedDemo(ctx context.Context) error {
 		}},
 		{jid: people["clinic"][0], msgs: []demoMsg{
 			{from: "clinic", ago: 4 * d, text: "Halo, mengingatkan jadwal kontrol gigi Anda hari Kamis, 2 Januari pukul 15.00. Balas YA untuk konfirmasi."},
-			{from: "me", ago: 4*d - h, text: "YA"},
+			{from: "me", ago: 4*d - 40*time.Minute, text: "YA"},
 			{from: "clinic", ago: 4*d - 50*time.Minute, kind: "document", media: &Media{Mime: "application/pdf", FileName: "Invoice-INV-20261221.pdf", Pages: 1, Size: 86_000}},
 		}},
 		{jid: people["andi"][0], msgs: []demoMsg{

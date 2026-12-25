@@ -1,7 +1,9 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import { Pressable, useColorScheme } from 'react-native';
+
+import { Icon } from '@/components/icon';
 import { KeyboardProvider } from '@/lib/keyboard';
 
 import { loadConfig } from '@/lib/config';
@@ -36,6 +38,15 @@ export default function RootLayout() {
     colors: { ...base.colors, background: p.bg, card: p.bg, text: p.text, primary: p.accent, border: p.hairline },
   };
 
+  const modal = {
+    presentation: 'modal' as const,
+    headerLeft: () => (
+      <Pressable testID="close" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={10}>
+        <Icon name="xmark" size={18} tintColor={p.text} />
+      </Pressable>
+    ),
+  };
+
   return (
     <KeyboardProvider>
       <ThemeProvider value={theme}>
@@ -43,8 +54,8 @@ export default function RootLayout() {
           <Stack.Screen name="index" options={{ title: 'Chats', headerLargeTitleEnabled: true }} />
           <Stack.Screen name="archived" options={{ title: 'Archived' }} />
           <Stack.Screen name="chat/[jid]" options={{ title: '' }} />
-          <Stack.Screen name="connect" options={{ title: 'Connect', presentation: 'modal' }} />
-          <Stack.Screen name="link" options={{ title: 'Link WhatsApp', presentation: 'modal' }} />
+          <Stack.Screen name="connect" options={{ title: 'Connect', ...modal }} />
+          <Stack.Screen name="link" options={{ title: 'Link WhatsApp', ...modal }} />
         </Stack>
       </ThemeProvider>
     </KeyboardProvider>

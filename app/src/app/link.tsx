@@ -36,7 +36,7 @@ export default function LinkScreen() {
   const pretty = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
 
   return (
-    <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: t.bg }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
       {!code ? (
         <>
           <Text style={[type.callout, { color: t.secondary }]}>

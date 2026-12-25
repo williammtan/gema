@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -47,12 +47,13 @@ export default function ConnectScreen() {
   if (config) {
     const st = sync.status;
     return (
-      <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={styles.body}>
-        <Field label="Server" value={config.url} />
+      <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: t.bg }} contentContainerStyle={styles.body}>
+        <Stack.Screen options={{ title: 'Server' }} />
+        <Field label="Address" value={config.url} />
         <Field label="Live connection" value={sync.online ? 'Connected' : 'Offline'} />
         <Field label="WhatsApp" value={st ? (st.logged_in ? (st.connected ? 'Linked · online' : 'Linked · reconnecting') : 'Not linked') : '—'} />
         {st?.me ? <Field label="Account" value={'+' + st.me.split('@')[0].split(':')[0]} /> : null}
-        <Pressable onPress={disconnect} style={[styles.button, { backgroundColor: t.field }]}>
+        <Pressable testID="disconnect" onPress={disconnect} style={[styles.button, { backgroundColor: t.field }]}>
           <Text style={[type.title, { color: t.danger }]}>Disconnect this phone</Text>
         </Pressable>
         <Text style={[type.caption, { color: t.secondary }]}>
@@ -63,7 +64,7 @@ export default function ConnectScreen() {
   }
 
   return (
-    <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: t.bg }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
       <Text style={[type.callout, { color: t.secondary }]}>
         Scan the connection code your server prints when it starts.
       </Text>
@@ -89,6 +90,7 @@ export default function ConnectScreen() {
 
       <Text style={[type.caption, styles.or, { color: t.secondary }]}>OR ENTER IT BY HAND</Text>
       <TextInput
+        testID="server-url"
         value={url}
         onChangeText={setUrl}
         placeholder="http://100.x.y.z:7777"
@@ -99,6 +101,7 @@ export default function ConnectScreen() {
         style={[type.body, styles.input, { backgroundColor: t.field, color: t.text }]}
       />
       <TextInput
+        testID="server-token"
         value={token}
         onChangeText={setToken}
         placeholder="Token"
@@ -110,6 +113,7 @@ export default function ConnectScreen() {
       />
       {error ? <Text style={[type.callout, { color: t.danger }]}>{error}</Text> : null}
       <Pressable
+        testID="connect-submit"
         disabled={busy || !url || !token}
         onPress={() => void connect({ url, token })}
         style={[styles.button, { backgroundColor: t.text, opacity: busy || !url || !token ? 0.4 : 1 }]}>

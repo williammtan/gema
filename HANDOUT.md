@@ -1,6 +1,6 @@
 # Handout: state of Gema and what to do next
 
-Written 25 December 2026, at the end of the first build session (on a Linux VM). The next session continues on a Mac mini so the agent can see the app in the iOS Simulator. Read this first, then `PLAN.md`.
+Written 25 December 2026, at the end of the first build session (on a Linux VM). Updated the same day after the first run in the iOS Simulator on the Mac. Read this first, then `PLAN.md`.
 
 ## 1. Where things stand
 
@@ -8,7 +8,7 @@ Written 25 December 2026, at the end of the first build session (on a Linux VM).
 |---|---|
 | Plan | `PLAN.md` v1.0, approved direction. AI model chosen: **GPT-6 Luna** (`gpt-6-luna`). Evidence: `docs/research.md` |
 | Server (`server/`) | Written, `go vet` clean, unit test passes (`store_test.go`: sync, paging, trigram search, edits). API smoke-tested in `-offline` mode: auth, status, bootstrap, changes, search, WebSocket upgrade. **Never linked to a real WhatsApp account**, so history sync, sending, receipts and media are untested against WhatsApp |
-| App (`app/`) | All Phase 1 screens written. `npx @expo/agent-cli typecheck` and `lint` pass; `npx expo export --platform ios --no-bytecode` bundles (2.7 MB). **Never run on a device or simulator: nothing has been seen** |
+| App (`app/`) | All Phase 1 screens written. `npx @expo/agent-cli typecheck` and `lint` pass; `npx expo export --platform ios --no-bytecode` bundles (2.7 MB). Runs in the iOS 27.2 Simulator through Expo Go against the demo server; every screen was viewed in light and dark mode, except the pairing code itself, which needs a real WhatsApp request. `smoke --ios` passes. **Not yet run on a real iPhone** |
 | Data | None exists anywhere. No account has been linked |
 | Network | Tailscale not set up yet |
 
@@ -84,7 +84,7 @@ cd ../server && ./gema-server -demo -web ../app/dist -addr 127.0.0.1:7780 -data 
 
 ## 4. Next tasks, in order (finishing Phase 1)
 
-1. **First run in the Simulator.** Run `smoke --ios`, fix runtime errors, and take screenshots of every screen in light and dark mode.
+1. ~~**First run in the Simulator.**~~ Done 25 December 2026. Checked with demo data: connecting, sending with receipts, live replies, search, jumping to a result, older messages, and the keyboard. Taps were simulated by calling handlers, so touch and scrolling by hand are still to be tried.
 2. **Link a spare number.** Watch the history sync logs, then check that chats, names, groups, previews, unread counts, archived and pinned all look right.
 3. **Verify:**
    - Sending: optimistic bubble, then Sent, Delivered, Read.
@@ -106,7 +106,9 @@ cd ../server && ./gema-server -demo -web ../app/dist -addr 127.0.0.1:7780 -data 
 - **Expired media:** returns 410. Asking the phone to re-upload (whatsmeow media retry) is not implemented. The media cache has no size cap. Both are Phase 2.
 - **Server chat previews:** `Store.Chats()` runs one query per chat. Fine for hundreds of chats; batch it if slow.
 - **Large accounts:** bootstrap sends 40 messages per chat for every chat. Lower `per_chat` if they are slow to bootstrap.
-- **Search jump:** only reaches messages already on the phone.
+- **Search jump:** a result that is not on the phone downloads the chat's history back to it first (500 messages a request), with no progress indicator.
+- **Same-second order:** WhatsApp timestamps are whole seconds and messages are sorted by `ts` only, so messages in the same second may show in the wrong order. Check with a real account.
+- **Cold-start links:** in Expo Go, opening a chat link while the app is closed lands on the chat list; it works when the app is running. Probably an Expo Go quirk; recheck in the Phase 5 build, because notifications need it.
 - **Not built yet:** long-press actions (reply, react, copy), photo viewer, voice-note playback, autofill, push notifications.
 - **Untested against reality:** the history-sync device props in `main.go` (`RequireFullSync`, a 10-year day limit, 4 GB size limit). The phone may share less.
 - **Hermes bytecode:** `hermesc` has no ARM Linux build, which is why exporting on Linux needs `--no-bytecode`. Not an issue on the Mac.

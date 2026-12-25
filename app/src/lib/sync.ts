@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 import { api, post, wsURL } from './api';
 import { getConfig } from './config';
-import { applyBatch, bump, db, kvGet, kvSet, oldestTs, resetDb, setUnread } from './db';
+import { applyBatch, bump, countMessages, db, kvGet, kvSet, oldestTs, resetDb, setUnread } from './db';
 import type { Bootstrap, Changes, Message, Status } from './types';
 
 // Keeps the phone's copy in step with the server: a full download once, then
@@ -162,12 +162,19 @@ export async function markRead(chat: string) {
   } catch {}
 }
 
-/** Fetches messages older than what the phone has, a page at a time. */
+/** Fetches messages older than what the phone has, a page at a time. Returns how many were new. */
 export async function loadOlder(chat: string, limit = 60) {
-  const before = await oldestTs(chat);
+  const [before, had] = await Promise.all([oldestTs(chat), countMessages(chat)]);
   const ms = await api<Message[]>(
     `/api/chats/${encodeURIComponent(chat)}/messages?limit=${limit}${before ? `&before=${before}` : ''}`,
   );
   await applyBatch({ messages: ms });
-  return ms.length;
+  return (await countMessages(chat)) - had;
+}
+
+/** Fetches a chat's history back to ts, leaving no gap, so an old search result can be opened. */
+export async function loadBackTo(chat: string, ts: number) {
+  while ((await oldestTs(chat)) > ts) {
+    if ((await loadOlder(chat, 500)) === 0) return;
+  }
 }

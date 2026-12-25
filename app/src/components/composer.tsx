@@ -25,6 +25,7 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
       <View style={[styles.bar, { paddingBottom: insets.bottom + 6, backgroundColor: t.bg }]}>
         <View style={[styles.field, { backgroundColor: t.field }]}>
           <TextInput
+            testID="composer"
             value={text}
             onChangeText={setText}
             placeholder="Message"
@@ -33,7 +34,7 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
             style={[type.body, styles.input, { color: t.text }]}
           />
           {canSend ? (
-            <Pressable onPress={send} hitSlop={8} style={[styles.send, { backgroundColor: t.accent }]}>
+            <Pressable testID="send" accessibilityLabel="Send" onPress={send} hitSlop={8} style={[styles.send, { backgroundColor: t.accent }]}>
               <Icon name="arrow.up" size={16} weight="bold" tintColor={t.onAccent} />
             </Pressable>
           ) : null}

@@ -410,11 +410,13 @@ func (s *Store) Chats(ctx context.Context) ([]*Chat, error) {
 	return chats, nil
 }
 
+// beforeTS is inclusive: timestamps are whole seconds, so messages sharing the
+// boundary second would otherwise be skipped. Clients drop the repeats by ID.
 func (s *Store) Messages(ctx context.Context, chat string, beforeTS int64, limit int) ([]*Message, error) {
 	if beforeTS <= 0 {
 		beforeTS = 1 << 62
 	}
-	return s.queryMessages(ctx, `SELECT `+msgCols+` FROM messages WHERE chat = ? AND ts < ? ORDER BY ts DESC LIMIT ?`, chat, beforeTS, limit)
+	return s.queryMessages(ctx, `SELECT `+msgCols+` FROM messages WHERE chat = ? AND ts <= ? ORDER BY ts DESC LIMIT ?`, chat, beforeTS, limit)
 }
 
 func (s *Store) Message(ctx context.Context, chat, id string) (*Message, []byte, error) {

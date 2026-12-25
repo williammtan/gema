@@ -108,7 +108,8 @@ export function ChatList({ archived = false, query = '', header }: { archived?: 
         case 'hit':
           return (
             <Pressable
-              onPress={() => router.push({ pathname: '/chat/[jid]', params: { jid: item.hit.chat, at: item.hit.id } })}
+              testID="hit"
+              onPress={() => router.push({ pathname: '/chat/[jid]', params: { jid: item.hit.chat, at: item.hit.id, ts: String(item.hit.ts) } })}
               style={({ pressed }) => [styles.hit, pressed && { backgroundColor: t.field }]}>
               <Avatar id={item.hit.chat} name={item.title} size={36} />
               <View style={{ flex: 1, gap: 2 }}>

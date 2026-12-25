@@ -4,7 +4,7 @@
 |---|---|
 | Document | Project plan, version 1.0 |
 | Date | 25 December 2026 |
-| Status | Phase 0 complete; Phase 1 code complete, not yet verified on a device |
+| Status | Phase 0 complete; Phase 1 runs in the iOS Simulator with demo data; not yet verified with a WhatsApp account or on an iPhone |
 | Working name | Gema (final name to be decided; candidates in §13) |
 | Companion documents | `HANDOUT.md` (current state and next steps), `docs/research.md` (model selection evidence) |
 
@@ -126,7 +126,7 @@ Every row the server writes gets a global, increasing sequence number (`seq`):
 | `GET /api/bootstrap?per_chat=N` | Full first download |
 | `GET /api/changes?since=S&limit=L` | Everything written after `S`, paged |
 | `GET /api/chats` | Chats with previews |
-| `GET /api/chats/{jid}/messages?before=T&limit=L` | Older messages |
+| `GET /api/chats/{jid}/messages?before=T&limit=L` | Older messages, up to and including time `T`; clients drop repeats by ID |
 | `POST /api/chats/{jid}/read` | Read receipts and clearing the badge |
 | `POST /api/send` `{chat, text, quoted_id?, id?}` | Send text |
 | `GET /api/search?q=&chat=&limit=` | Keyword search (FTS5 trigram; LIKE for queries under 3 characters) |
@@ -175,7 +175,7 @@ Identities: WhatsApp's hidden-user addresses (`@lid`) are mapped to phone-number
 | Phase | Deliverables | Acceptance criteria | Status |
 |---|---|---|---|
 | **0. Foundations** | Repo, server core, phone data layer, sync protocol, design system | Server tests pass; app type-checks, lints and bundles | **Complete** |
-| **1. Core chat** | All Phase 1 screens; server running as a service; Tailscale; linked account; app on the iPhone through Expo Go | F1–F7 work end to end; budgets in §4.2 for launch, send, receive and search are met; reads stay in sync with the phone | **Code complete, unverified** |
+| **1. Core chat** | All Phase 1 screens; server running as a service; Tailscale; linked account; app on the iPhone through Expo Go | F1–F7 work end to end; budgets in §4.2 for launch, send, receive and search are met; reads stay in sync with the phone | **Works in the Simulator with demo data; WhatsApp account and iPhone still to verify.** Simulator, development build, 12,000 messages on the phone: chat list query 6 ms, keyword search 4–8 ms |
 | **2. Media** | Photo viewer, video and voice-note playback, documents, sending photos, cache size limit, expired-media retry through the phone | F8; the cache stays within its configured size | Not started |
 | **3. Search by meaning** | Throughput benchmark; embedding pipeline (text, then images, audio, video, documents); vector store; hybrid ranking with reciprocal rank fusion; filters; background backfill throttled for burstable CPUs | F9; a set of 30 known-answer queries finds the right message in the top 5 at least 80% of the time | Not started |
 | **4. AI** | Model-agnostic AI layer (provider and model as configuration); autofill (grey text plus precomputed replies); ask-your-chats with search tools and citations; evaluation sets of 200–500 autofill turns and 50–100 questions from the owner's chats | F10 and F11; the latency budgets are met; GPT-6 Luna is confirmed against at least two alternatives on the owner's own evaluation | Not started |
